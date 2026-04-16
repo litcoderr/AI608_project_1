@@ -1,0 +1,83 @@
+
+\documentclass[11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{ai608}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proof}{Proof}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\definecolor{myblue}{RGB}{0, 102, 204}
+\definecolor{myteal}{RGB}{0, 153, 153}
+\definecolor{mypurple}{RGB}{153, 51, 153}
+\definecolor{myred}{RGB}{204, 0, 0}
+
+
+\begin{document}
+
+\assignmentheader{AI608}{Code Assignment}{1}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Modify (1/3)
+\textbf{Name:} Youngchae Chee \\
+\textbf{Student ID:} 20267048 \\
+\textbf{Question: }
+Discuss the dataset and variables you selected, the lag order you used, whether the estimated system appears stable, and how the impulse response functions should be interpreted.
+
+\noindent\rule{\textwidth}{0.4pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This report estimates a four-variable Vector Autoregression (VAR) on quarterly U.S.\ macroeconomic data from FRED, spanning 1960Q1 to 2024Q3 (259 usable observations after differencing). The four variables are real GDP growth, CPI inflation, the federal funds rate, and the civilian unemployment rate. GDP and CPI are expressed as quarter-over-quarter log-differences multiplied by 100, so that each unit represents roughly one percentage point of growth or inflation. The federal funds rate and the unemployment rate are left in levels because they are already measured in percentage points. This combination captures the core of the monetary-transmission mechanism: output fluctuations, price pressures, the central bank's policy instrument, and the labour-market response.
+
+Lag order $p=2$ was selected after comparing overall root-mean-square error (RMSE) across $p \in \{1,2,3\}$. Moving from $p=1$ to $p=2$ reduced RMSE from 0.781 to 0.733, a meaningful improvement, whereas $p=3$ lowered it only marginally to 0.719. Two lags therefore provide a good balance between fit and parsimony; for quarterly data this corresponds to a half-year memory, which is a standard choice in the empirical macroeconomics literature. The model-implied unconditional means, 0.73\% for GDP growth, 0.93\% for inflation, 4.91\% for the funds rate, and 5.89\% for unemployment, closely match their respective sample averages, confirming that the estimated dynamics are internally consistent with the long-run levels in the data.
+
+Stability of the VAR(2) was verified through the companion-form eigenvalue analysis. The companion matrix has eight eigenvalues, all of which lie strictly inside the unit circle; the largest modulus is approximately 0.947. Because every eigenvalue satisfies $|\lambda_i|<1$, the system is covariance-stationary, and impulse responses are guaranteed to converge to zero at long horizons. The eigenvalue plot (Appendix, Figure~2) confirms this visually: all points fall well within the unit circle.
+
+Structural shocks are identified with a Cholesky decomposition of the residual covariance matrix $\Sigma_u$, using the ordering GDP growth, inflation, federal funds rate, unemployment. This ordering embeds a recursive timing assumption in which ``slow-moving'' real variables are placed first and the policy rate is allowed to respond contemporaneously to output and prices but not vice versa. The resulting impulse response functions (IRFs) over a 20-quarter horizon (Appendix, Figure~3) reveal several economically interpretable patterns. A one-standard-deviation GDP shock raises output growth sharply on impact (about 0.96 pp) but the effect is transitory, dying out within roughly five quarters. The same shock triggers a modest rise in the federal funds rate, consistent with a central bank that tightens when the economy strengthens, and a decline in unemployment that mirrors the output gain. An inflation shock produces a persistent rise in CPI inflation and pushes the funds rate upward over several quarters, reflecting the Fed's tendency to respond to price pressures with delayed tightening. Perhaps the most notable feature is the federal funds rate shock: a surprise tightening of about 0.75 pp leads to a gradual decline in GDP growth and a rise in unemployment over four to eight quarters, while inflation falls slowly, an ``orthodox'' contractionary monetary-policy response. Unemployment shocks, finally, reduce GDP growth and modestly lower the funds rate, consistent with a central bank that eases when the labour market weakens. Most IRFs converge close to zero by horizon 15, confirming the transitory nature of shocks in a stable system.
+
+One important limitation of this analysis is the reliance on Cholesky identification, which imposes a specific causal ordering among the variables. Alternative orderings or structural identification schemes (e.g., sign restrictions) could yield different impulse responses, particularly for the contemporaneous effects. Additionally, the sample spans multiple distinct monetary-policy regimes, from the pre-Volcker era through the zero-lower-bound period, and a constant-parameter VAR cannot capture potential structural breaks in the data-generating process.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section*{Appendix}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/raw_series.png}
+\caption{Raw time series of the four selected variables (left) and their contemporaneous correlation matrix (right), 1960Q2 to 2024Q3.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{figures/eigenvalues.png}
+\caption{Companion-form eigenvalues of the VAR(2). All eigenvalues lie strictly inside the unit circle, confirming stability.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/irf.png}
+\caption{Impulse response functions over 20 quarters from Cholesky-identified structural shocks. Each panel shows the response of one variable to all four shocks.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/rmse.png}
+\caption{Overall RMSE comparison across VAR lag orders $p=1,2,3$.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/residuals.png}
+\caption{Residual diagnostics: time series (left), autocorrelation functions (center), and histograms (right) for each equation.}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% END
+\end{document}
